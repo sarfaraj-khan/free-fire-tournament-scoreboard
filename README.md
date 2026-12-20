@@ -129,3 +129,11 @@ Team ka data **code me nahi dalna hai** — admin panel se dalna hai:
 ## 🔎 Keywords
 
 free fire tournament, free fire scoreboard, free fire points table, ff tournament manager, online gaming tournament, esports tournament management, live scoreboard overlay, obs studio overlay, obs browser source, custom room tournament, booyah points, kill points calculator, tournament admin panel, php mysql scoreboard, gaming live stream overlay, balasore esports, ff tournament bls
+
+## 🎮 More from Balasore Esports
+
+- 📱 **[FF Tournament B.L.S Android App](https://ff-tournament-b-l-s.en.uptodown.com/android)** — my Free Fire tournament app on Uptodown (4.5k+ downloads, since 2020) for custom-room tournaments, registrations and match updates
+- 🌐 **[FF Tournament B.L.S Website](https://ff-tournament-bls.gamer.gd/)** — tournament registration and updates
+- ▶️ **[Balasore Esports on YouTube](https://youtube.com/@balasore_esports)** — live Free Fire custom-room tournaments from Balasore, Odisha
+- 📸 **[Balasore Esports on Instagram](https://instagram.com/balasore_esports)** — solo, duo & squad tournament updates
+
