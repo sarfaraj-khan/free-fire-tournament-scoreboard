@@ -6,6 +6,8 @@ Perfect for: Free Fire custom room tournaments · online gaming / esports tourna
 
 Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esports)) with help from Gemini, and used in real Free Fire tournaments in Balasore, Odisha. Free for anyone to use. 🎮
 
+![Free Fire Tournament Live Scoreboard Preview](screenshot.png)
+
 ## ✨ Features
 
 - **Live scoreboard** (`scoreboard.php`) — 1200×850 overlay with transparent page background, made for OBS
