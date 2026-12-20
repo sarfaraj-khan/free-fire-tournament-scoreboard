@@ -11,6 +11,7 @@ Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esp
 ## ✨ Features
 
 - **Live scoreboard** (`scoreboard.php`) — 1200×850 overlay with transparent page background, made for OBS
+- **6 ready-made templates** — Classic Orange, Neon Blue, Royal Purple, Emerald Green, Inferno Red and Gold Black Premium; switch from the admin panel or with `?template=` in the OBS URL
 - **Auto-refresh every 3 seconds** — no flicker, the board only redraws when scores actually change
 - **Admin panel** (`scoreboard.admin.php`) — password-protected control panel
 - **12 team slots** per match (standard Free Fire lobby), with maps: Bermuda, Kalahari, Purgatory
@@ -23,6 +24,25 @@ Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esp
 - **Searchable team dropdown** — type to search teams, and the same team can't be selected twice in one match
 - **Edit / delete / reset** — fix any team's kills, points or Booyah anytime, or reset the whole tournament
 - Scores are stored in a simple `data.json` file — no database needed for the scoreboard itself
+
+## 🎨 Scoreboard Templates
+
+Pick your tournament look — no code editing needed. Change the template from the **Admin Panel → Event & Scoreboard Template**, and the live scoreboard updates within 3 seconds. Or add it straight to your OBS Browser Source URL, for example:
+
+```
+scoreboard.php?template=neon-blue
+```
+
+| 🟠 Classic Orange (Original) | 🔵 Neon Blue |
+| --- | --- |
+| ![Classic Orange template](templates/classic.png) | ![Neon Blue template](templates/neon-blue.png) |
+| **🟣 Royal Purple** | **🟢 Emerald Green** |
+| ![Royal Purple template](templates/royal-purple.png) | ![Emerald Green template](templates/emerald.png) |
+| **🔴 Inferno Red** | **🟡 Gold Black Premium** |
+| ![Inferno Red template](templates/inferno-red.png) | ![Gold Black Premium template](templates/gold-black.png) |
+
+Template names for the URL: `classic` · `neon-blue` · `royal-purple` · `emerald` · `inferno-red` · `gold-black`
+
 
 ## 🧰 Requirements
 
@@ -59,7 +79,7 @@ Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esp
 
 ## 🎨 Customize
 
-- Event name, organizer name and logo: edit `$default_data` in `scoreboard.admin.php`, then press **Reset Data** once.
+- Event name, organizer name, logo and template: change them anytime in the **Admin Panel → Event & Scoreboard Template** — no code editing needed. Resetting the tournament only clears teams; your event settings stay saved.
 - Colors: search for `#FF6600` (orange) and `#FFD700` (gold) in both files.
 - Position points: edit the `$rankPoints` array in `scoreboard.admin.php`.
 - Maps: edit the `match_map` dropdown options in `scoreboard.admin.php`.

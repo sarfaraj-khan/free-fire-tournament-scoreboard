@@ -131,6 +131,7 @@ $default_data = [
     "event_details" => [
         "event_name" => "BALASORE E-SPORTS BATTLE", 
         "organizer_name" => "FF TOURNAMENT BLS",
+        "template" => "classic", // classic | neon-blue | royal-purple | emerald | inferno-red | gold-black
         "organizer_logo" => "https://lh3.googleusercontent.com/pw/AP1GczNRJfT-X-HDnfCyKc03vAyHyWeZNhDT4HhOqk4WAjkYYdI1zqjJvHU41hB9KRNFffE_w7f_Y1K9BPyNOu6NpPoRjQ22fQ2iBF4q02fQxzCVm0HUp8VBCp-uBYU3ESLBtlv2oz-7LDkAh842oH9ZUNA=w720-h720-s-no-gm?authuser=0" // Balasore Esports logo - top right corner of scoreboard // <-- apna organizer logo URL yahan daalo
     ],
     "teams" => []
@@ -167,9 +168,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !csrf_ok()) {
     $msg = "<h3 style='color: #ff4444; text-align:center;'>⚠️ Security token expired. Page refresh karke dobara try karo.</h3>";
 }
 
-// 1. RESET TOURNAMENT
+$allowed_templates = [
+    'classic' => '🟠 Classic Orange (Original)',
+    'neon-blue' => '🔵 Neon Blue',
+    'royal-purple' => '🟣 Royal Purple',
+    'emerald' => '🟢 Emerald Green',
+    'inferno-red' => '🔴 Inferno Red',
+    'gold-black' => '🟡 Gold Black Premium',
+];
+
+// 0. EVENT & TEMPLATE SETTINGS
+if (isset($_POST['update_event_settings']) && csrf_ok()) {
+    $current_data = load_tournament_data($file, $default_data);
+    $logo_url = trim((string)($_POST['organizer_logo'] ?? ''));
+    if ($logo_url !== '' && !preg_match('#^(https?://|/|[\w./-]+$)#i', $logo_url)) $logo_url = '';
+    if (preg_match('/["\'<>\s]/', $logo_url)) $logo_url = '';
+    $current_data['event_details'] = [
+        'event_name' => substr(trim((string)($_POST['event_name'] ?? '')), 0, 80) ?: $default_data['event_details']['event_name'],
+        'organizer_name' => substr(trim((string)($_POST['organizer_name'] ?? '')), 0, 60) ?: $default_data['event_details']['organizer_name'],
+        'organizer_logo' => $logo_url ?: $default_data['event_details']['organizer_logo'],
+        'template' => isset($allowed_templates[$_POST['template'] ?? '']) ? $_POST['template'] : 'classic',
+    ];
+    $msg = save_tournament_data($file, $current_data)
+        ? "<h3 style='color: #00ff00; text-align:center;'>🎨 Event & Template Settings Saved! Scoreboard 3 second me update ho jayega.</h3>"
+        : "<h3 style='color: #ff4444; text-align:center;'>❌ data.json save nahi hua. File permission check karo.</h3>";
+}
+
+// 1. RESET TOURNAMENT (event name, logo aur template bacha rehta hai, sirf teams clear hoti hain)
 if (isset($_POST['reset_tournament']) && csrf_ok()) {
-    $msg = save_tournament_data($file, $default_data)
+    $reset_data = load_tournament_data($file, $default_data);
+    $reset_data['teams'] = [];
+    $msg = save_tournament_data($file, $reset_data)
         ? "<h3 style='color: #ff4444; text-align:center;'>⚠️ All Match Data Reset! Started Fresh.</h3>"
         : "<h3 style='color: #ff4444; text-align:center;'>❌ data.json save nahi hua. File permission check karo.</h3>";
 } 
@@ -343,6 +372,32 @@ $read_data = load_tournament_data($file, $default_data);
         </div>
 
         <?php echo $msg; ?>
+
+        <!-- ================= EVENT & TEMPLATE SETTINGS ================= -->
+        <form method="POST" style="background:#1a1a1a; border:1px solid #FF6600; border-radius:8px; padding:15px; margin-bottom:25px;">
+            <?php echo csrf_field(); ?>
+            <h3 style="margin:0 0 12px; color:#FFD700;">🎨 Event &amp; Scoreboard Template</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <label style="font-size:13px; color:#aaa;">Event Name
+                    <input type="text" name="event_name" maxlength="80" style="width:100%; margin-top:4px;" value="<?= h($read_data['event_details']['event_name'] ?? '') ?>">
+                </label>
+                <label style="font-size:13px; color:#aaa;">Organizer Name
+                    <input type="text" name="organizer_name" maxlength="60" style="width:100%; margin-top:4px;" value="<?= h($read_data['event_details']['organizer_name'] ?? '') ?>">
+                </label>
+                <label style="font-size:13px; color:#aaa;">Organizer Logo URL (top-right)
+                    <input type="text" name="organizer_logo" style="width:100%; margin-top:4px;" value="<?= h($read_data['event_details']['organizer_logo'] ?? '') ?>">
+                </label>
+                <label style="font-size:13px; color:#aaa;">Scoreboard Template
+                    <select name="template" style="width:100%; margin-top:4px; padding:8px;">
+                        <?php foreach ($allowed_templates as $tpl_key => $tpl_label): ?>
+                            <option value="<?= h($tpl_key) ?>" <?= (($read_data['event_details']['template'] ?? 'classic') === $tpl_key) ? 'selected' : '' ?>><?= h($tpl_label) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            </div>
+            <button type="submit" name="update_event_settings" class="btn-save" style="background:#FF6600; color:#fff;">🎨 Save Event &amp; Template</button>
+            <p style="color:#888; font-size:13px; margin:10px 0 0;">Tip: OBS URL me <code>scoreboard.php?template=neon-blue</code> likh kar bhi template badal sakte ho — bina admin khole.</p>
+        </form>
 
         <!-- ================= NEW MATCH ENTRY FORM ================= -->
         <form method="POST">

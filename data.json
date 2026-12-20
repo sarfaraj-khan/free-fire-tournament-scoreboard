@@ -2,7 +2,8 @@
   "event_details": {
     "event_name": "BALASORE E-SPORTS BATTLE",
     "organizer_logo": "https://lh3.googleusercontent.com/pw/AP1GczNRJfT-X-HDnfCyKc03vAyHyWeZNhDT4HhOqk4WAjkYYdI1zqjJvHU41hB9KRNFffE_w7f_Y1K9BPyNOu6NpPoRjQ22fQ2iBF4q02fQxzCVm0HUp8VBCp-uBYU3ESLBtlv2oz-7LDkAh842oH9ZUNA=w720-h720-s-no-gm?authuser=0",
-    "organizer_name": "FF TOURNAMENT BLS"
+    "organizer_name": "FF TOURNAMENT BLS",
+    "template": "classic"
   },
   "teams": [
     {
