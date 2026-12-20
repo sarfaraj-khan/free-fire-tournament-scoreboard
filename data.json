@@ -1,0 +1,33 @@
+{
+  "event_details": {
+    "event_name": "BALASORE E-SPORTS BATTLE",
+    "organizer_logo": "https://lh3.googleusercontent.com/pw/AP1GczNRJfT-X-HDnfCyKc03vAyHyWeZNhDT4HhOqk4WAjkYYdI1zqjJvHU41hB9KRNFffE_w7f_Y1K9BPyNOu6NpPoRjQ22fQ2iBF4q02fQxzCVm0HUp8VBCp-uBYU3ESLBtlv2oz-7LDkAh842oH9ZUNA=w720-h720-s-no-gm?authuser=0",
+    "organizer_name": "FF TOURNAMENT BLS"
+  },
+  "teams": [
+    {
+      "booyah": 1,
+      "kills": 18,
+      "logo": "https://ui-avatars.com/api/?name=Team+Alpha&background=111&color=FF6600&bold=true",
+      "name": "Team Alpha",
+      "position_points": 12,
+      "total": 30
+    },
+    {
+      "booyah": 0,
+      "kills": 14,
+      "logo": "https://ui-avatars.com/api/?name=Team+Bravo&background=111&color=FF6600&bold=true",
+      "name": "Team Bravo",
+      "position_points": 9,
+      "total": 23
+    },
+    {
+      "booyah": 0,
+      "kills": 11,
+      "logo": "https://ui-avatars.com/api/?name=Team+Charlie&background=111&color=FF6600&bold=true",
+      "name": "Team Charlie",
+      "position_points": 8,
+      "total": 19
+    }
+  ]
+}

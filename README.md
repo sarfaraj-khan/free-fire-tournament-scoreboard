@@ -1,0 +1,109 @@
+# 🏆 Free Fire Tournament Scoreboard — Live Points Table & OBS Overlay
+
+**Free Fire tournament management system** with a **live scoreboard, points table calculator and admin panel** for online gaming tournaments, custom rooms and esports live streams. Add match results (rank, kills, Booyah) from the admin panel and the scoreboard updates itself every 3 seconds — perfect as an **OBS Studio browser-source overlay** for YouTube / Facebook gaming streams.
+
+Perfect for: Free Fire custom room tournaments · online gaming / esports tournament organizers · live stream points table · Booyah & kill points calculation · 3-match cumulative standings (Bermuda, Kalahari, Purgatory) · small gaming communities and noob-friendly tournament hosting.
+
+Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esports)) with help from Gemini, and used in real Free Fire tournaments in Balasore, Odisha. Free for anyone to use. 🎮
+
+## ✨ Features
+
+- **Live scoreboard** (`scoreboard.php`) — 1200×850 overlay with transparent page background, made for OBS
+- **Auto-refresh every 3 seconds** — no flicker, the board only redraws when scores actually change
+- **Admin panel** (`scoreboard.admin.php`) — password-protected control panel
+- **12 team slots** per match (standard Free Fire lobby), with maps: Bermuda, Kalahari, Purgatory
+- **Per-player kills** — enter P1–P4 kills, team kills are added automatically
+- **Position points** — Rank 1–12 points (12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0) applied automatically
+- **Booyah tracking** — tick the Booyah box for the winning team
+- **Smart ranking** — sorted by Total points → Booyah → Kills (tie-breaker)
+- **Top 3 highlight** — gold / silver / bronze rows for the podium teams
+- **Team logos** — pulled from your registration database, or an auto-generated avatar if a team has no logo
+- **Searchable team dropdown** — type to search teams, and the same team can't be selected twice in one match
+- **Edit / delete / reset** — fix any team's kills, points or Booyah anytime, or reset the whole tournament
+- Scores are stored in a simple `data.json` file — no database needed for the scoreboard itself
+
+## 🧰 Requirements
+
+- Any PHP hosting (shared hosting / free hosting works) with **PHP 7.4+** and the `mysqli` extension
+- *(Optional)* A MySQL database with a `team_regs` table for the registered-teams dropdown (see `schema.sql`) — only teams with `status = 'PAID'` appear in the dropdown. **No database? No problem** — if no registered teams are found, the admin panel lets you type team names manually, so the scoreboard works without designing any database.
+- Write permission on `data.json` for the web server
+
+## 🚀 Setup
+
+1. Download this repo (**Code → Download ZIP** on GitHub), unzip it, and upload `scoreboard.php`, `scoreboard.admin.php` and `data.json` to your PHP hosting file manager (same folder, e.g. `htdocs/` or `public_html/`). Make sure `data.json` is writable by the web server (permission `644` usually works; if saving fails, try `666`).
+2. *(Optional, for the team dropdown + logos)* Create the database table using [`schema.sql`](schema.sql), then add your registered teams. Skip this step if you just want to type team names manually in the admin panel:
+
+   ```sql
+   INSERT INTO team_regs (team_name, image_path, status) VALUES
+   ('Team Alpha', 'N/A', 'PAID'),
+   ('Team Bravo', 'team-bravo.jpg', 'PAID');
+   ```
+
+   `image_path` is the team logo file name inside an `rn4/` folder next to these files. Use `'N/A'` if a team has no logo — an avatar will be generated automatically.
+3. Set your admin login and database details. Either set environment variables (`ADMIN_USERNAME`, `ADMIN_PASSWORD`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`), or simply edit the values at the top of `scoreboard.admin.php` — on most shared/free hosting, editing the file is easier.
+
+   > ⚠️ **Change the default admin password (`change-me`) before going live.**
+4. Open `scoreboard.admin.php`, log in, select the map, pick teams by their finishing rank, enter each player's kills, tick Booyah for the winner, and hit **Save Match to Live Scoreboard**.
+5. Add `scoreboard.php` as a **Browser Source in OBS** (width 1200, height 850) and go live. 📺
+
+## 📁 Files
+
+| File | What it does |
+| --- | --- |
+| `scoreboard.php` | Public live scoreboard / OBS overlay (reads `data.json`) |
+| `scoreboard.admin.php` | Admin panel — login, add match data, edit/delete teams, reset |
+| `data.json` | Current tournament scores (sample data included, reset from admin) |
+| `schema.sql` | Example `team_regs` table for registered teams |
+
+## 🎨 Customize
+
+- Event name, organizer name and logo: edit `$default_data` in `scoreboard.admin.php`, then press **Reset Data** once.
+- Colors: search for `#FF6600` (orange) and `#FFD700` (gold) in both files.
+- Position points: edit the `$rankPoints` array in `scoreboard.admin.php`.
+- Maps: edit the `match_map` dropdown options in `scoreboard.admin.php`.
+
+## 🔒 Security notes
+
+- Always change the default admin password and use HTTPS if your host supports it.
+- The admin panel includes CSRF protection, secure session cookies and server-side validation (position points are calculated on the server, duplicate teams and negative kills are rejected). Still, don't share the admin URL publicly.
+- `data.json` is publicly readable by design (the scoreboard reads it). It only contains team names and scores.
+
+## 📜 License
+
+[MIT](LICENSE) — free to use, modify and share. If it helps your tournament, a credit to **Balasore Esports** is appreciated. ❤️
+
+---
+
+Made with ❤️ in Balasore, Odisha by [Sarfaraj Khan](https://github.com/sarfaraj-khan) · [YouTube](https://youtube.com/@balasore_esports) · [Instagram](https://instagram.com/balasore_esports)
+
+## 🇮🇳 Team data kaise dalein? (Hindi guide)
+
+Team ka data **code me nahi dalna hai** — admin panel se dalna hai:
+
+**Bina database (sabse aasan):**
+1. `scoreboard.admin.php` kholo aur login karo
+2. Map select karo (Bermuda / Kalahari / Purgatory)
+3. Rank ke hisaab se team ka naam type karo, har player (P1–P4) ke kills dalo
+4. Booyah wali team par 👑 tick karo aur **Save Match** dabao
+5. Scoreboard (`scoreboard.php`) 3 second me khud update ho jayega. 3 match ka total apne aap judta rahega
+
+**Database ke saath (team dropdown + logo ke liye):**
+1. phpMyAdmin me `schema.sql` import karo
+2. `team_regs` table me apni teams dalo — `team_name`, `image_path` (logo file ka naam, `rn4/` folder me rakho; logo nahi hai to `'N/A'`), aur `status = 'PAID'`
+3. `scoreboard.admin.php` ke upar apni database details dalo
+4. Ab admin panel me team naam type karne ki jagah searchable dropdown se select hogi, logo bhi auto lagega
+
+
+## ❓ FAQ / Troubleshooting (noob friendly)
+
+- **Scoreboard blank / LOADING par atka hai?** `data.json` scoreboard.php ke same folder me hona chahiye. Browser me `data.json` khol kar dekho — data dikhna chahiye.
+- **Admin me team dropdown khaali hai?** Database set nahi hai, isliye manual mode chal raha hai — team ka naam type karo, kaam ho jayega. Dropdown + logo chahiye to upar wala optional database setup karo.
+- **Save karne par error aata hai?** `data.json` ki write permission check karo.
+- **Purane tournament ke points jud rahe hain?** Naya tournament shuru karne se pehle admin panel me **Reset Data** dabao.
+- **Logo nahi dikh raha?** Database mode me logo file `rn4/` folder me rakho aur `image_path` me sirf file ka naam likho. Logo nahi hai to `N/A` likho, auto-avatar ban jayega.
+- **OBS me scoreboard kaise add karu?** OBS → Sources → **+** → Browser → URL me apni `scoreboard.php` ka link, Width `1200`, Height `850`. Bas, live ho gaya.
+- **Admin password kaise badlu?** `scoreboard.admin.php` ke upar `$valid_password` wali line me apna password likho (ya `ADMIN_PASSWORD` environment variable set karo).
+
+## 🔎 Keywords
+
+free fire tournament, free fire scoreboard, free fire points table, ff tournament manager, online gaming tournament, esports tournament management, live scoreboard overlay, obs studio overlay, obs browser source, custom room tournament, booyah points, kill points calculator, tournament admin panel, php mysql scoreboard, gaming live stream overlay, balasore esports, ff tournament bls
