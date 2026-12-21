@@ -17,6 +17,25 @@ $dbname = getenv('DB_NAME') ?: 'your_db_name';
 $user   = getenv('DB_USER') ?: 'your_db_user';
 $pass   = getenv('DB_PASS') ?: 'your_db_password';
 
+// Header logos ke liye same-origin proxy: Google Photos link canvas export me
+// CORS ki wajah se block hota hai, isliye team.php?img=main / ?img=ff se serve karo
+$header_logos = [
+    'main' => 'https://lh3.googleusercontent.com/pw/AP1GczNRJfT-X-HDnfCyKc03vAyHyWeZNhDT4HhOqk4WAjkYYdI1zqjJvHU41hB9KRNFffE_w7f_Y1K9BPyNOu6NpPoRjQ22fQ2iBF4q02fQxzCVm0HUp8VBCp-uBYU3ESLBtlv2oz-7LDkAh842oH9ZUNA=w720-h720-s-no-gm?authuser=0',
+    'ff'   => 'https://lh3.googleusercontent.com/pw/AP1GczMU1bQCZ6DNsIvYvBPpNgH6Q7mF4e2GXR5_eOtCKMZBz06XFWiBWwovs2PCrMJ8CwVmVDmg1VpyvNK5Tx7xWipI3kY4EtjlUfKiJC4zA-jMHvXAcPRLEghPCDrRDhbJRmckZm84VkKZ__c2pKlC3FVF=w1081-h1081-s-no-gm',
+];
+if (isset($_GET['img']) && isset($header_logos[$_GET['img']])) {
+    $ctx = stream_context_create(['http' => ['timeout' => 10, 'header' => "User-Agent: Mozilla/5.0\r\n"]]);
+    $data = @file_get_contents($header_logos[$_GET['img']], false, $ctx);
+    if ($data !== false && strlen($data) > 100) {
+        header('Content-Type: image/png');
+        header('Cache-Control: public, max-age=86400');
+        echo $data;
+        exit;
+    }
+    header('Location: ' . $header_logos[$_GET['img']]);
+    exit;
+}
+
 $teams = [];
 $db_error = false;
 try {
@@ -102,11 +121,11 @@ $hide_export = isset($_GET['obs']);
 <body>
 <div class="header-container">
     <div class="center-group">
-        <img src="https://lh3.googleusercontent.com/pw/AP1GczNRJfT-X-HDnfCyKc03vAyHyWeZNhDT4HhOqk4WAjkYYdI1zqjJvHU41hB9KRNFffE_w7f_Y1K9BPyNOu6NpPoRjQ22fQ2iBF4q02fQxzCVm0HUp8VBCp-uBYU3ESLBtlv2oz-7LDkAh842oH9ZUNA=w720-h720-s-no-gm?authuser=0" alt="Balasore Esports Logo" class="logo-main" crossorigin="anonymous">
+        <img src="team.php?img=main" alt="Balasore Esports Logo" class="logo-main">
         <div class="vertical-divider"></div>
         <div class="title-box"><div class="title">SECURE</div><div class="title">SLOT</div></div>
     </div>
-    <img src="https://lh3.googleusercontent.com/pw/AP1GczMU1bQCZ6DNsIvYvBPpNgH6Q7mF4e2GXR5_eOtCKMZBz06XFWiBWwovs2PCrMJ8CwVmVDmg1VpyvNK5Tx7xWipI3kY4EtjlUfKiJC4zA-jMHvXAcPRLEghPCDrRDhbJRmckZm84VkKZ__c2pKlC3FVF=w1081-h1081-s-no-gm" alt="Free Fire Logo" class="logo-ff" crossorigin="anonymous">
+    <img src="team.php?img=ff" alt="Free Fire Logo" class="logo-ff">
 </div>
 
 <div class="slot-status"><?= $filled ?>/<?= $total_slots ?> Slots Filled &nbsp;•&nbsp; <span class="left"><?= $slots_left ?> Slots Left</span></div>
@@ -117,7 +136,7 @@ $hide_export = isset($_GET['obs']);
             <?php if (isset($teams[$i])): $team = $teams[$i]; ?>
                 <div class="team-card">
                     <span class="slot-no">SLOT <?= $i + 1 ?></span><span class="paid-badge">PAID ✓</span>
-                    <img src="<?= h($team['logo'] !== '' ? $team['logo'] : 'https://ui-avatars.com/api/?name=' . urlencode($team['name']) . '&background=0a1423&color=00d2ff&bold=true') ?>" alt="Team Logo" class="team-logo" crossorigin="anonymous"
+                    <img src="<?= h($team['logo'] !== '' ? $team['logo'] : 'https://ui-avatars.com/api/?name=' . urlencode($team['name']) . '&background=0a1423&color=00d2ff&bold=true') ?>" alt="Team Logo" class="team-logo"
                          onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=<?= urlencode($team['name']) ?>&background=0a1423&color=00d2ff&bold=true'">
                     <div class="team-name"><?= h($team['name']) ?></div>
                 </div>
@@ -157,8 +176,8 @@ $hide_export = isset($_GET['obs']);
 console.log('%c🏆 FF Tournament Team Status was securely developed by Sarfaraj Khan (Balasore Esports)','color:#FF6600;font-weight:bold;');
 const TEAMS = <?= json_encode(array_slice($teams, 0, $total_slots), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const TOTAL_SLOTS = <?= $total_slots ?>;
-const MAIN_LOGO = 'https://lh3.googleusercontent.com/pw/AP1GczNRJfT-X-HDnfCyKc03vAyHyWeZNhDT4HhOqk4WAjkYYdI1zqjJvHU41hB9KRNFffE_w7f_Y1K9BPyNOu6NpPoRjQ22fQ2iBF4q02fQxzCVm0HUp8VBCp-uBYU3ESLBtlv2oz-7LDkAh842oH9ZUNA=w720-h720-s-no-gm?authuser=0';
-const FF_LOGO = 'https://lh3.googleusercontent.com/pw/AP1GczMU1bQCZ6DNsIvYvBPpNgH6Q7mF4e2GXR5_eOtCKMZBz06XFWiBWwovs2PCrMJ8CwVmVDmg1VpyvNK5Tx7xWipI3kY4EtjlUfKiJC4zA-jMHvXAcPRLEghPCDrRDhbJRmckZm84VkKZ__c2pKlC3FVF=w1081-h1081-s-no-gm';
+const MAIN_LOGO = 'team.php?img=main';
+const FF_LOGO = 'team.php?img=ff';
 
 function loadImage(src) {
     return new Promise(resolve => {
