@@ -66,7 +66,7 @@ $slots_left = $total_slots - $filled;
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 $hide_export = isset($_GET['obs']);
 $templates = ['classic','neon-blue','royal-purple','emerald','inferno-red','gold-black'];
-$template = in_array($_GET['template'] ?? 'classic', $templates, true) ? $_GET['template'] : 'classic';
+$template = (isset($_GET['template']) && in_array($_GET['template'], $templates, true)) ? $_GET['template'] : 'classic';
 ?>
 <!DOCTYPE html>
 <html lang="en" data-template="<?= h($template) ?>">
