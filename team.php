@@ -65,9 +65,11 @@ $filled = min(count($teams), $total_slots);
 $slots_left = $total_slots - $filled;
 function h($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 $hide_export = isset($_GET['obs']);
+$templates = ['classic','neon-blue','royal-purple','emerald','inferno-red','gold-black'];
+$template = in_array($_GET['template'] ?? 'classic', $templates, true) ? $_GET['template'] : 'classic';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-template="<?= h($template) ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -77,28 +79,38 @@ $hide_export = isset($_GET['obs']);
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { min-height: 100vh; color: #fff; font-family: 'Montserrat', sans-serif; position: relative; background-color: #040914; display: flex; flex-direction: column; overflow-x: hidden; }
+    :root, html[data-template="classic"] { --accent:#00d2ff; --accent2:#ff8c00; --accent-soft:#80e5ff; --bg:#040914; --card1:rgba(10,20,35,.8); --card2:rgba(5,10,15,.95); }
+    html[data-template="neon-blue"] { --accent:#2979ff; --accent2:#00e5ff; --accent-soft:#82b1ff; --bg:#02061a; --card1:rgba(8,18,48,.85); --card2:rgba(3,6,24,.96); }
+    html[data-template="royal-purple"] { --accent:#b388ff; --accent2:#ff4081; --accent-soft:#d1c4e9; --bg:#12041f; --card1:rgba(34,10,54,.85); --card2:rgba(16,4,30,.96); }
+    html[data-template="emerald"] { --accent:#00e676; --accent2:#ffd600; --accent-soft:#a7ffeb; --bg:#02140c; --card1:rgba(6,36,24,.85); --card2:rgba(2,18,12,.96); }
+    html[data-template="inferno-red"] { --accent:#ff5252; --accent2:#ff9100; --accent-soft:#ffccbc; --bg:#1a0303; --card1:rgba(48,10,8,.85); --card2:rgba(24,4,3,.96); }
+    html[data-template="gold-black"] { --accent:#ffd700; --accent2:#ff8f00; --accent-soft:#ffecb3; --bg:#0d0a02; --card1:rgba(40,32,6,.88); --card2:rgba(18,14,2,.97); }
+    .template-bar { position: fixed; left: 18px; bottom: 18px; z-index: 50; display: flex; align-items: center; gap: 8px; background: rgba(5,10,18,.85); border: 1px solid var(--accent); border-radius: 30px; padding: 8px 14px; backdrop-filter: blur(10px); }
+    .template-bar label { font-weight: 900; font-size: .85rem; letter-spacing: 1px; color: var(--accent-soft); }
+    .template-bar select { background: #0a1423; color: #fff; border: 1px solid var(--accent); border-radius: 20px; padding: 7px 10px; font-family: 'Montserrat', sans-serif; font-weight: 800; cursor: pointer; }
+
+    body { min-height: 100vh; color: #fff; font-family: 'Montserrat', sans-serif; position: relative; background-color: var(--bg); display: flex; flex-direction: column; overflow-x: hidden; }
     body::before { content: ''; position: fixed; inset: 0; background: url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1920&auto=format&fit=crop') no-repeat center center; background-size: cover; filter: blur(15px) brightness(0.15); z-index: -2; }
     body::after { content: ''; position: fixed; inset: 0; background: radial-gradient(circle, rgba(0,0,0,0) 40%, rgba(0,0,0,0.85) 100%); z-index: -1; }
-    .header-container { flex-shrink: 0; display: flex; justify-content: center; align-items: center; padding: 15px 50px; position: relative; border-bottom: 2px solid rgba(0,210,255,.4); background: linear-gradient(180deg, rgba(4,9,20,.95), rgba(0,0,0,0)); box-shadow: 0 10px 30px rgba(0,0,0,.7); width: 100%; }
+    .header-container { flex-shrink: 0; display: flex; justify-content: center; align-items: center; padding: 15px 50px; position: relative; border-bottom: 2px solid var(--accent); background: linear-gradient(180deg, rgba(4,9,20,.95), rgba(0,0,0,0)); box-shadow: 0 10px 30px rgba(0,0,0,.7); width: 100%; }
     .center-group { display: flex; align-items: center; gap: 30px; }
     .logo-main { height: 160px; width: auto; object-fit: contain; filter: drop-shadow(0 0 15px rgba(0,210,255,.6)); }
-    .vertical-divider { width: 5px; height: 130px; background: linear-gradient(to bottom, #00d2ff, #ff8c00); border-radius: 5px; box-shadow: 0 0 20px rgba(0,210,255,.6); }
-    .title { font-size: 4.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: 4px; line-height: .95; background: linear-gradient(180deg, #fff, #80e5ff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 15px rgba(0,0,0,.9)); }
+    .vertical-divider { width: 5px; height: 130px; background: linear-gradient(to bottom, var(--accent), var(--accent2)); border-radius: 5px; box-shadow: 0 0 20px rgba(0,210,255,.6); }
+    .title { font-size: 4.5rem; font-weight: 900; text-transform: uppercase; letter-spacing: 4px; line-height: .95; background: linear-gradient(180deg, #fff, var(--accent-soft)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 15px rgba(0,0,0,.9)); }
     .logo-ff { position: absolute; right: 60px; top: 50%; transform: translateY(-50%); height: 140px; object-fit: contain; filter: drop-shadow(0 0 15px rgba(255,255,255,.5)); }
-    .slot-status { text-align: center; padding: 14px 10px 4px; font-weight: 800; letter-spacing: 2px; font-size: 1.25rem; color: #80e5ff; text-transform: uppercase; }
-    .slot-status .left { color: #ff8c00; }
+    .slot-status { text-align: center; padding: 14px 10px 4px; font-weight: 800; letter-spacing: 2px; font-size: 1.25rem; color: var(--accent-soft); text-transform: uppercase; }
+    .slot-status .left { color: var(--accent2); }
     .main-content { flex: 1; display: flex; justify-content: center; align-items: center; width: 100%; padding: 18px 0 26px; }
     .teams-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 90%; max-width: 1550px; }
-    .team-card { background: linear-gradient(135deg, rgba(10,20,35,.8), rgba(5,10,15,.95)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(0,210,255,.25); border-top: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 18px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,.8); transition: transform .3s ease, border-color .3s ease; position: relative; min-height: 190px; }
-    .team-card:hover { transform: translateY(-5px); border-color: #00d2ff; }
+    .team-card { background: linear-gradient(135deg, var(--card1), var(--card2)); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--accent); border-top: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 18px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 10px 25px rgba(0,0,0,.8); transition: transform .3s ease, border-color .3s ease; position: relative; min-height: 190px; }
+    .team-card:hover { transform: translateY(-5px); border-color: var(--accent); }
     .team-card.empty { opacity: .45; border-style: dashed; }
-    .slot-no { position: absolute; top: 8px; left: 12px; font-size: .8rem; font-weight: 800; color: #00d2ff; letter-spacing: 1px; }
+    .slot-no { position: absolute; top: 8px; left: 12px; font-size: .8rem; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
     .paid-badge { position: absolute; top: 8px; right: 10px; background: #00c853; color: #04150a; font-size: .68rem; font-weight: 900; padding: 3px 8px; border-radius: 20px; letter-spacing: 1px; }
-    .team-logo { width: 95px; height: 95px; object-fit: cover; border-radius: 50%; border: 2px solid #00d2ff; padding: 3px; background: #000; box-shadow: 0 0 15px rgba(0,210,255,.4); margin-bottom: 12px; }
+    .team-logo { width: 95px; height: 95px; object-fit: cover; border-radius: 50%; border: 2px solid var(--accent); padding: 3px; background: #000; box-shadow: 0 0 15px rgba(0,210,255,.4); margin-bottom: 12px; }
     .team-name { font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; color: #fff; width: 100%; overflow-wrap: anywhere; }
     .empty .team-name { color: #9db8c8; }
-    .footer { flex-shrink: 0; width: 100%; padding: 22px 10px; background: linear-gradient(0deg, rgba(4,9,20,1), rgba(4,9,20,.8) 70%, rgba(0,0,0,0)); border-top: 2px solid #ff8c00; text-align: center; }
+    .footer { flex-shrink: 0; width: 100%; padding: 22px 10px; background: linear-gradient(0deg, rgba(4,9,20,1), rgba(4,9,20,.8) 70%, rgba(0,0,0,0)); border-top: 2px solid var(--accent2); text-align: center; }
     .socials { display: flex; justify-content: center; gap: 80px; flex-wrap: wrap; }
     .socials span { font-size: 1.3rem; font-weight: 700; color: #e0f7fa; letter-spacing: 1.5px; display: flex; align-items: center; gap: 15px; }
     .socials i { font-size: 1.8rem; }
@@ -165,6 +177,20 @@ $hide_export = isset($_GET['obs']);
     </div>
 </div>
 
+
+<?php if (!$hide_export): ?>
+<div class="template-bar">
+    <label for="templateSelect">🎨 TEMPLATE</label>
+    <select id="templateSelect" onchange="setTemplate(this.value)">
+        <option value="classic">🟠 Classic Orange</option>
+        <option value="neon-blue">🔵 Neon Blue</option>
+        <option value="royal-purple">🟣 Royal Purple</option>
+        <option value="emerald">🟢 Emerald Green</option>
+        <option value="inferno-red">🔴 Inferno Red</option>
+        <option value="gold-black">🟡 Gold Black Premium</option>
+    </select>
+</div>
+<?php endif; ?>
 <?php if (!$hide_export): ?>
 <div class="export-bar">
     <button type="button" onclick="exportInstagram('post')">📸 Instagram Post</button>
@@ -174,6 +200,27 @@ $hide_export = isset($_GET['obs']);
 
 <script>
 console.log('%c🏆 FF Tournament Team Status was securely developed by Sarfaraj Khan (Balasore Esports)','color:#FF6600;font-weight:bold;');
+
+const PALETTES = {
+    'classic':      { accent:'#00d2ff', accent2:'#ff8c00', soft:'#80e5ff', bg1:'#0a1120', bg2:'#05070d', bg3:'#160b02', card1:'rgba(16,34,58,0.96)', card2:'rgba(6,12,24,0.98)', pill1:'#ff8c00', pill2:'#ff3d00', title2:'#aee9ff', title3:'#00b4db', foot1:'#ff3d00', foot2:'#ff8c00', foot3:'#ffb300', head:'#ffb300' },
+    'neon-blue':    { accent:'#2979ff', accent2:'#00e5ff', soft:'#82b1ff', bg1:'#061236', bg2:'#02061a', bg3:'#001a2e', card1:'rgba(10,24,64,0.96)', card2:'rgba(4,8,32,0.98)', pill1:'#2979ff', pill2:'#00b0ff', title2:'#bbdefb', title3:'#2979ff', foot1:'#1565c0', foot2:'#2979ff', foot3:'#00e5ff', head:'#82b1ff' },
+    'royal-purple': { accent:'#b388ff', accent2:'#ff4081', soft:'#d1c4e9', bg1:'#24084a', bg2:'#12041f', bg3:'#2e0218', card1:'rgba(44,14,72,0.96)', card2:'rgba(20,5,38,0.98)', pill1:'#7c4dff', pill2:'#ff4081', title2:'#e1bee7', title3:'#b388ff', foot1:'#6a1b9a', foot2:'#ab47bc', foot3:'#ff4081', head:'#ea80fc' },
+    'emerald':      { accent:'#00e676', accent2:'#ffd600', soft:'#a7ffeb', bg1:'#06301e', bg2:'#02140c', bg3:'#1a1a02', card1:'rgba(8,48,32,0.96)', card2:'rgba(3,24,16,0.98)', pill1:'#00c853', pill2:'#64dd17', title2:'#ccff90', title3:'#00e676', foot1:'#1b5e20', foot2:'#00c853', foot3:'#ffd600', head:'#b9f6ca' },
+    'inferno-red':  { accent:'#ff5252', accent2:'#ff9100', soft:'#ffccbc', bg1:'#3a0805', bg2:'#1a0303', bg3:'#2e1200', card1:'rgba(64,14,10,0.96)', card2:'rgba(32,6,4,0.98)', pill1:'#ff3d00', pill2:'#ff9100', title2:'#ffccbc', title3:'#ff5252', foot1:'#b71c1c', foot2:'#ff3d00', foot3:'#ff9100', head:'#ffab91' },
+    'gold-black':   { accent:'#ffd700', accent2:'#ff8f00', soft:'#ffecb3', bg1:'#2a2004', bg2:'#0d0a02', bg3:'#1f1200', card1:'rgba(52,42,8,0.96)', card2:'rgba(24,19,3,0.98)', pill1:'#ff8f00', pill2:'#ffd700', title2:'#fff8e1', title3:'#ffd700', foot1:'#e65100', foot2:'#ff8f00', foot3:'#ffd700', head:'#ffe082' }
+};
+let currentTemplate = document.documentElement.dataset.template || 'classic';
+if (!PALETTES[currentTemplate]) currentTemplate = 'classic';
+const tplSelect = document.getElementById('templateSelect');
+if (tplSelect) tplSelect.value = currentTemplate;
+function setTemplate(name) {
+    if (!PALETTES[name]) return;
+    currentTemplate = name;
+    document.documentElement.dataset.template = name;
+    const url = new URL(window.location.href);
+    url.searchParams.set('template', name);
+    history.replaceState(null, '', url);
+}
 const TEAMS = <?= json_encode(array_slice($teams, 0, $total_slots), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const TOTAL_SLOTS = <?= $total_slots ?>;
 const MAIN_LOGO = 'team.php?img=main';
@@ -194,7 +241,7 @@ function roundRect(ctx, x, y, w, h, r) {
     ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
-function drawCircleImage(ctx, img, cx, cy, radius, fallbackText) {
+function drawCircleImage(ctx, img, cx, cy, radius, fallbackText, ringColor) {
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
     ctx.fillStyle = '#000'; ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
@@ -204,13 +251,13 @@ function drawCircleImage(ctx, img, cx, cy, radius, fallbackText) {
         ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
     } else {
         ctx.fillStyle = '#0a1423'; ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
-        ctx.fillStyle = '#00d2ff'; ctx.font = '900 ' + Math.round(radius * 0.9) + 'px Montserrat, Arial';
+        ctx.fillStyle = ringColor || '#00d2ff'; ctx.font = '900 ' + Math.round(radius * 0.9) + 'px Montserrat, Arial';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText((fallbackText || '?').trim().charAt(0).toUpperCase() || '?', cx, cy + 2);
     }
     ctx.restore();
     ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.strokeStyle = '#00d2ff'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = ringColor || '#00d2ff'; ctx.lineWidth = 4; ctx.stroke();
 }
 async function exportInstagram(format) {
     const isStory = format === 'story';
@@ -219,24 +266,25 @@ async function exportInstagram(format) {
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     const FONT = 'Montserrat, "Arial Black", Arial, sans-serif';
+    const P = PALETTES[currentTemplate] || PALETTES.classic;
     // ---- Background: dark arena + diagonal energy slashes ----
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#0a1120'); bg.addColorStop(0.5, '#05070d'); bg.addColorStop(1, '#160b02');
+    bg.addColorStop(0, P.bg1); bg.addColorStop(0.5, P.bg2); bg.addColorStop(1, P.bg3);
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     // cyan glow left, orange glow right
     let glow = ctx.createRadialGradient(80, 240, 40, 80, 240, 620);
-    glow.addColorStop(0, 'rgba(0,210,255,0.28)'); glow.addColorStop(1, 'rgba(0,210,255,0)');
+    glow.addColorStop(0, P.accent + '47'); glow.addColorStop(1, P.accent + '00');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     glow = ctx.createRadialGradient(W - 60, H - 260, 40, W - 60, H - 260, 680);
-    glow.addColorStop(0, 'rgba(255,110,0,0.30)'); glow.addColorStop(1, 'rgba(255,110,0,0)');
+    glow.addColorStop(0, P.accent2 + '4d'); glow.addColorStop(1, P.accent2 + '00');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     // diagonal slashes top-right + bottom-left
     ctx.save(); ctx.translate(W, 0); ctx.rotate(0.62);
-    ['rgba(255,140,0,0.85)', 'rgba(255,60,0,0.55)', 'rgba(0,210,255,0.5)'].forEach((c, i) => {
+    [P.accent2 + 'd9', P.pill2 + '8c', P.accent + '80'].forEach((c, i) => {
         ctx.fillStyle = c; ctx.fillRect(-60 - i * 74, -320, 34, 620);
     }); ctx.restore();
     ctx.save(); ctx.translate(0, H); ctx.rotate(0.62);
-    ['rgba(0,210,255,0.55)', 'rgba(255,140,0,0.6)'].forEach((c, i) => {
+    [P.accent + '8c', P.accent2 + '99'].forEach((c, i) => {
         ctx.fillStyle = c; ctx.fillRect(-40 + i * 70, -260, 30, 560);
     }); ctx.restore();
     // halftone dots
@@ -256,13 +304,13 @@ async function exportInstagram(format) {
     if (ffLogo) ctx.drawImage(ffLogo, W - 180, headerY + 42, 150, 150);
     ctx.textAlign = 'center';
     ctx.save(); ctx.translate(W / 2, 0); ctx.transform(1, 0, -0.08, 1, 0, 0);
-    ctx.fillStyle = '#ffb300'; ctx.font = '800 36px ' + FONT;
+    ctx.fillStyle = P.head; ctx.font = '800 36px ' + FONT;
     ctx.fillText('⚡ B A L A S O R E   E S P O R T S ⚡', 0, headerY + 44);
     const titleGrad = ctx.createLinearGradient(0, headerY + 58, 0, headerY + 160);
-    titleGrad.addColorStop(0, '#ffffff'); titleGrad.addColorStop(0.55, '#aee9ff'); titleGrad.addColorStop(1, '#00b4db');
+    titleGrad.addColorStop(0, '#ffffff'); titleGrad.addColorStop(0.55, P.title2); titleGrad.addColorStop(1, P.title3);
     ctx.font = '900 88px ' + FONT;
     ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,60,90,0.9)';
-    ctx.shadowColor = 'rgba(0,210,255,0.75)'; ctx.shadowBlur = 34;
+    ctx.shadowColor = P.accent + 'bf'; ctx.shadowBlur = 34;
     ctx.strokeText('SECURE SLOT', 0, headerY + 156);
     ctx.fillStyle = titleGrad; ctx.fillText('SECURE SLOT', 0, headerY + 156);
     ctx.shadowBlur = 0;
@@ -274,12 +322,12 @@ async function exportInstagram(format) {
     const pillW = ctx.measureText(pillText).width + 64, pillX = (W - pillW) / 2, pillY = headerY + 182;
     roundRect(ctx, pillX, pillY, pillW, 62, 31);
     const pillGrad = ctx.createLinearGradient(pillX, 0, pillX + pillW, 0);
-    pillGrad.addColorStop(0, '#ff8c00'); pillGrad.addColorStop(1, '#ff3d00');
-    ctx.fillStyle = pillGrad; ctx.shadowColor = 'rgba(255,110,0,0.65)'; ctx.shadowBlur = 26; ctx.fill(); ctx.shadowBlur = 0;
+    pillGrad.addColorStop(0, P.pill1); pillGrad.addColorStop(1, P.pill2);
+    ctx.fillStyle = pillGrad; ctx.shadowColor = P.pill1 + 'a6'; ctx.shadowBlur = 26; ctx.fill(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
     ctx.fillText(pillText, W / 2, pillY + 44);
     // ---- Team grid 3 x 4, angular cards ----
-    ctx.fillStyle = '#9fd8ef'; ctx.font = '800 27px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillStyle = P.soft; ctx.font = '800 27px ' + FONT; ctx.textAlign = 'center';
     ctx.fillText('FREE FIRE TOURNAMENT  •  CUSTOM ROOM  •  REGISTERED TEAMS', W / 2, pillY + 108);
     const gridTop = pillY + 136, footerH = isStory ? 200 : 158;
     const gridH = H - gridTop - footerH, cols = 3, rows = 4, gap = 20, margin = 48;
@@ -294,14 +342,14 @@ async function exportInstagram(format) {
         const cardPath = () => { ctx.beginPath(); ctx.moveTo(x + cut, y); ctx.lineTo(x + cardW, y); ctx.lineTo(x + cardW, y + cardH - cut); ctx.lineTo(x + cardW - cut, y + cardH); ctx.lineTo(x, y + cardH); ctx.lineTo(x, y + cut); ctx.closePath(); };
         cardPath();
         const cg = ctx.createLinearGradient(x, y, x + cardW, y + cardH);
-        if (team) { cg.addColorStop(0, 'rgba(16,34,58,0.96)'); cg.addColorStop(1, 'rgba(6,12,24,0.98)'); }
+        if (team) { cg.addColorStop(0, P.card1); cg.addColorStop(1, P.card2); }
         else { cg.addColorStop(0, 'rgba(14,22,36,0.55)'); cg.addColorStop(1, 'rgba(8,12,20,0.6)'); }
         ctx.fillStyle = cg; ctx.fill();
-        ctx.strokeStyle = team ? 'rgba(0,210,255,0.65)' : 'rgba(120,160,185,0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.strokeStyle = team ? P.accent + 'a6' : 'rgba(120,160,185,0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
         // top accent bar
         ctx.save(); cardPath(); ctx.clip();
         const bar = ctx.createLinearGradient(x, 0, x + cardW, 0);
-        bar.addColorStop(0, '#00d2ff'); bar.addColorStop(1, '#ff8c00');
+        bar.addColorStop(0, P.accent); bar.addColorStop(1, P.accent2);
         ctx.fillStyle = team ? bar : 'rgba(120,160,185,0.4)'; ctx.fillRect(x, y, cardW, 7);
         ctx.restore();
         // card detailing: shine, inner border, name plate
@@ -309,7 +357,7 @@ async function exportInstagram(format) {
         const shine = ctx.createLinearGradient(x, y, x + cardW, y + cardH);
         shine.addColorStop(0, 'rgba(255,255,255,0.10)'); shine.addColorStop(0.35, 'rgba(255,255,255,0)');
         ctx.fillStyle = shine; ctx.fillRect(x, y, cardW, cardH);
-        ctx.fillStyle = team ? 'rgba(0,210,255,0.10)' : 'rgba(255,255,255,0.03)';
+        ctx.fillStyle = team ? P.accent + '1a' : 'rgba(255,255,255,0.03)';
         ctx.fillRect(x, y + cardH - 58, cardW, 58);
         ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.5;
         ctx.strokeRect(x + 7, y + 7, cardW - 14, cardH - 14);
@@ -319,14 +367,14 @@ async function exportInstagram(format) {
         const slotText = 'SLOT ' + String(i + 1).padStart(2, '0');
         const sw = ctx.measureText(slotText).width + 30;
         roundRect(ctx, x + 14, y + 15, sw, 38, 10);
-        ctx.fillStyle = 'rgba(0,210,255,0.16)'; ctx.fill();
-        ctx.strokeStyle = 'rgba(0,210,255,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.textAlign = 'center'; ctx.fillStyle = '#4dd8ff';
+        ctx.fillStyle = P.accent + '29'; ctx.fill();
+        ctx.strokeStyle = P.accent + '8c'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = P.soft;
         ctx.fillText(slotText, x + 14 + sw / 2, y + 43);
         if (team) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffd700'; ctx.font = '900 26px ' + FONT; ctx.fillText('★', x + cardW - 18, y + 44); }
         const radius = Math.min(cardW, cardH) * 0.26;
-        ctx.save(); ctx.shadowColor = team ? 'rgba(0,210,255,0.8)' : 'transparent'; ctx.shadowBlur = 22;
-        drawCircleImage(ctx, team ? logoImgs[i] : null, x + cardW / 2, y + cardH * 0.47, radius, team ? team.name : '?');
+        ctx.save(); ctx.shadowColor = team ? P.accent + 'cc' : 'transparent'; ctx.shadowBlur = 22;
+        drawCircleImage(ctx, team ? logoImgs[i] : null, x + cardW / 2, y + cardH * 0.47, radius, team ? team.name : '?', P.accent);
         ctx.restore();
         ctx.textAlign = 'center';
         let name = (team ? team.name : 'SLOT AVAILABLE').toUpperCase();
@@ -342,13 +390,13 @@ async function exportInstagram(format) {
     // ---- Footer ----
     const footY = H - footerH + 26;
     const footGrad = ctx.createLinearGradient(0, 0, W, 0);
-    footGrad.addColorStop(0, '#ff3d00'); footGrad.addColorStop(0.5, '#ff8c00'); footGrad.addColorStop(1, '#ffb300');
+    footGrad.addColorStop(0, P.foot1); footGrad.addColorStop(0.5, P.foot2); footGrad.addColorStop(1, P.foot3);
     ctx.fillStyle = footGrad; ctx.fillRect(0, footY, W, 5);
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '800 36px ' + FONT;
     ctx.fillText('📸 @balasore_esports    •    @ff.tournament.bls', W / 2, footY + 58);
     ctx.save(); ctx.translate(W / 2, footY + 112); ctx.transform(1, 0, -0.08, 1, 0, 0);
-    ctx.fillStyle = '#ffd700'; ctx.font = '900 40px ' + FONT;
-    ctx.shadowColor = 'rgba(255,160,0,0.8)'; ctx.shadowBlur = 20;
+    ctx.fillStyle = P.head; ctx.font = '900 40px ' + FONT;
+    ctx.shadowColor = P.accent2 + 'cc'; ctx.shadowBlur = 20;
     ctx.fillText('⚔️ REGISTER NOW — APNA SLOT BOOK KARO! ⚔️', 0, 0);
     ctx.restore();
     try {

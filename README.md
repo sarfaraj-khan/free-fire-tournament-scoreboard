@@ -63,6 +63,13 @@ Tournament se pehle ye page dikhata hai ki **kaun-kaun si team register ho chuki
 - **Team logo fallback** — logo na ho ya toot jaye to auto-avatar ban jata hai, page crash nahi hota
 - **Database down ho to bhi page khulta hai** — khali slot grid ke saath warning message dikhta hai
 - **Mobile friendly** — phone par bhi grid sahi dikhta hai, wahi se export karke seedha Instagram par post karo
+- **6 templates** 🎨 — Classic Orange, Neon Blue, Royal Purple, Emerald Green, Inferno Red, Gold Black Premium. Page par neeche-left **🎨 TEMPLATE** dropdown se badlo (page + Instagram export dono ka colour badal jata hai), ya OBS URL me lagao: `team.php?obs=1&template=royal-purple`
+
+| 🟠 Classic Orange | 🔵 Neon Blue | 🟣 Royal Purple |
+| --- | --- | --- |
+| ![Classic](templates/team-classic.png) | ![Neon Blue](templates/team-neon-blue.png) | ![Royal Purple](templates/team-royal-purple.png) |
+| **🟢 Emerald Green** | **🔴 Inferno Red** | **🟡 Gold Black Premium** |
+| ![Emerald](templates/team-emerald.png) | ![Inferno Red](templates/team-inferno-red.png) | ![Gold Black](templates/team-gold-black.png) |
 
 ### Setup (`team.php`)
 1. `team.php` ko `scoreboard.php` wali hi folder me upload karo.
