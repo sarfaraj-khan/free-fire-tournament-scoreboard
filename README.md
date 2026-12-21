@@ -14,7 +14,7 @@ Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esp
 - **6 ready-made templates** — Classic Orange, Neon Blue, Royal Purple, Emerald Green, Inferno Red and Gold Black Premium; switch from the admin panel or with `?template=` in the OBS URL
 - **Auto-refresh every 3 seconds** — no flicker, the board only redraws when scores actually change
 - **Admin panel** (`scoreboard.admin.php`) — password-protected control panel
-- **Registered teams / Secure Slot page** (`team.php`) — shows PAID teams with slot status (filled/left) and one-click **Instagram export**: Post 1080×1350 and Story 1080×1920 PNG download
+- **Registered teams / Secure Slot page** (`team.php`) — shows which teams registered (PAID teams from database), slot filled/left status, empty slots, **works in OBS** (`team.php?obs=1`) and one-click **Instagram export** (Post 1080×1350, Story 1080×1920 PNG) — full details in the Secure Slot section below
 - **No-database manual panel** (`scoreboard.admin_no_db.php`) — fully manual, zero database: type team names, pick logos from the `rn4/` folder, and the same teams auto-suggest in the next matches
 - **12 team slots** per match (standard Free Fire lobby), with maps: Bermuda, Kalahari, Purgatory
 - **Per-player kills** — enter P1–P4 kills, team kills are added automatically
@@ -44,6 +44,34 @@ scoreboard.php?template=neon-blue
 | ![Inferno Red template](templates/inferno-red.png) | ![Gold Black Premium template](templates/gold-black.png) |
 
 Template names for the URL: `classic` · `neon-blue` · `royal-purple` · `emerald` · `inferno-red` · `gold-black`
+
+
+## 🎟️ Registered Teams / Secure Slot Page (`team.php`)
+
+Tournament se pehle ye page dikhata hai ki **kaun-kaun si team register ho chuki hai aur kitne slot bache hain** — OBS stream par slot status dikhane aur Instagram par post/story lagane ke liye perfect.
+
+![Secure Slot Instagram export preview](templates/team-export.png)
+
+### Features
+- **Live slot status** — PAID registered teams `team_regs` database table se auto aati hain, upar **"10/12 Slots Filled • 2 Slots Left"** status pill ke saath
+- **12 slot cards** — har card par slot number (SLOT 01–12), team logo aur team naam; khali slot par **"SLOT AVAILABLE"** dikhta hai taaki nayi teams register karein
+- **OBS me chalta hai** 📺 — Browser Source me `team.php?obs=1` lagao, export buttons hide ho jayenge aur sirf slot page stream par dikhega (recommended size 1920×1080, page responsive hai)
+- **Instagram export** 📸 — ek click me PNG download:
+  - **Instagram Post** — 1080×1350 (4:5)
+  - **Instagram Story** — 1080×1920 (9:16)
+  - Export me esports design aata hai: diagonal slashes, glow, angular cards, organizer + Free Fire logo, team logos, social handles aur "REGISTER NOW" footer
+- **Team logo fallback** — logo na ho ya toot jaye to auto-avatar ban jata hai, page crash nahi hota
+- **Database down ho to bhi page khulta hai** — khali slot grid ke saath warning message dikhta hai
+- **Mobile friendly** — phone par bhi grid sahi dikhta hai, wahi se export karke seedha Instagram par post karo
+
+### Setup (`team.php`)
+1. `team.php` ko `scoreboard.php` wali hi folder me upload karo.
+2. Database chahiye (registered teams ke liye): `schema.sql` se `team_regs` table banao, teams add karo with `status = 'PAID'` — sirf PAID teams slot page par dikhengi. Team logo files `rn4/` folder me rakho aur `image_path` me file ka naam do (`'N/A'` = auto-avatar).
+3. `team.php` ke upar apni database details dalo (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` environment variables, ya file me values edit karo).
+4. Browser me `team.php` kholo — slot status dikhega, neeche right corner me **📸 Instagram Post** aur **📱 Story** export buttons milenge.
+5. OBS ke liye Browser Source URL: `team.php?obs=1`
+
+> 🇮🇳 **Hindi me:** Ye page batata hai kaun si team register hui aur kitne slot bache. Stream par dikhana hai to OBS me `team.php?obs=1` lagao. Instagram par post karna hai to page kholo, **Instagram Post** ya **Story** button dabao — photo download ho jayegi, seedha post kar do. 🔥
 
 
 ## 🧰 Requirements
