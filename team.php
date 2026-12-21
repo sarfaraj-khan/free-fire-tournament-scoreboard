@@ -139,11 +139,11 @@ $template = (isset($_GET['template']) && in_array($_GET['template'], $templates,
 <body>
 <div class="header-container">
     <div class="center-group">
-        <img src="team.php?img=main" alt="Balasore Esports Logo" class="logo-main">
+        <img src="balasore-logo.png" alt="Balasore Esports Logo" class="logo-main">
         <div class="vertical-divider"></div>
         <div class="title-box"><div class="title">SECURE</div><div class="title">SLOT</div></div>
     </div>
-    <img src="team.php?img=ff" alt="Free Fire Logo" class="logo-ff">
+    <img src="ff-logo.png" alt="Free Fire Logo" class="logo-ff">
 </div>
 
 <div class="slot-status"><?= $filled ?>/<?= $total_slots ?> Slots Filled &nbsp;•&nbsp; <span class="left"><?= $slots_left ?> Slots Left</span></div>
@@ -229,8 +229,8 @@ function setTemplate(name) {
 }
 const TEAMS = <?= json_encode(array_slice($teams, 0, $total_slots), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const TOTAL_SLOTS = <?= $total_slots ?>;
-const MAIN_LOGO = 'team.php?img=main';
-const FF_LOGO = 'team.php?img=ff';
+const MAIN_LOGO = 'balasore-logo.png';
+const FF_LOGO = 'ff-logo.png';
 
 function loadImage(src) {
     return new Promise(resolve => {
