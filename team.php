@@ -242,6 +242,13 @@ async function exportInstagram(format) {
     // halftone dots
     ctx.fillStyle = 'rgba(255,255,255,0.10)';
     for (let r = 0; r < 6; r++) for (let c = 0; c < 14; c++) { ctx.beginPath(); ctx.arc(40 + c * 26, H - 330 + r * 26, 3.2, 0, Math.PI * 2); ctx.fill(); }
+    // watermark + fine grid detailing
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(-0.28);
+    ctx.fillStyle = 'rgba(255,255,255,0.045)'; ctx.font = '900 340px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillText('BOOYAH!', 0, 110); ctx.restore();
+    ctx.strokeStyle = 'rgba(120,190,230,0.055)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx <= W; gx += 54) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = 0; gy <= H; gy += 54) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
     // ---- Header ----
     const [mainLogo, ffLogo] = await Promise.all([loadImage(MAIN_LOGO), loadImage(FF_LOGO)]);
     const headerY = isStory ? 84 : 52;
@@ -272,7 +279,9 @@ async function exportInstagram(format) {
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
     ctx.fillText(pillText, W / 2, pillY + 44);
     // ---- Team grid 3 x 4, angular cards ----
-    const gridTop = pillY + 92, footerH = isStory ? 200 : 158;
+    ctx.fillStyle = '#9fd8ef'; ctx.font = '800 27px ' + FONT; ctx.textAlign = 'center';
+    ctx.fillText('FREE FIRE TOURNAMENT  •  CUSTOM ROOM  •  REGISTERED TEAMS', W / 2, pillY + 108);
+    const gridTop = pillY + 136, footerH = isStory ? 200 : 158;
     const gridH = H - gridTop - footerH, cols = 3, rows = 4, gap = 20, margin = 48;
     const cardW = (W - margin * 2 - gap * (cols - 1)) / cols;
     const cardH = (gridH - gap * (rows - 1)) / rows;
@@ -295,9 +304,26 @@ async function exportInstagram(format) {
         bar.addColorStop(0, '#00d2ff'); bar.addColorStop(1, '#ff8c00');
         ctx.fillStyle = team ? bar : 'rgba(120,160,185,0.4)'; ctx.fillRect(x, y, cardW, 7);
         ctx.restore();
-        // slot + paid chips
-        ctx.textAlign = 'left'; ctx.fillStyle = '#00d2ff'; ctx.font = '900 25px ' + FONT;
-        ctx.fillText('SLOT ' + String(i + 1).padStart(2, '0'), x + 18, y + 42);
+        // card detailing: shine, inner border, name plate
+        ctx.save(); cardPath(); ctx.clip();
+        const shine = ctx.createLinearGradient(x, y, x + cardW, y + cardH);
+        shine.addColorStop(0, 'rgba(255,255,255,0.10)'); shine.addColorStop(0.35, 'rgba(255,255,255,0)');
+        ctx.fillStyle = shine; ctx.fillRect(x, y, cardW, cardH);
+        ctx.fillStyle = team ? 'rgba(0,210,255,0.10)' : 'rgba(255,255,255,0.03)';
+        ctx.fillRect(x, y + cardH - 58, cardW, 58);
+        ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 7, y + 7, cardW - 14, cardH - 14);
+        ctx.restore();
+        // slot chip
+        ctx.font = '900 25px ' + FONT;
+        const slotText = 'SLOT ' + String(i + 1).padStart(2, '0');
+        const sw = ctx.measureText(slotText).width + 30;
+        roundRect(ctx, x + 14, y + 15, sw, 38, 10);
+        ctx.fillStyle = 'rgba(0,210,255,0.16)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(0,210,255,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#4dd8ff';
+        ctx.fillText(slotText, x + 14 + sw / 2, y + 43);
+        if (team) { ctx.textAlign = 'right'; ctx.fillStyle = '#ffd700'; ctx.font = '900 26px ' + FONT; ctx.fillText('★', x + cardW - 18, y + 44); }
         const radius = Math.min(cardW, cardH) * 0.26;
         ctx.save(); ctx.shadowColor = team ? 'rgba(0,210,255,0.8)' : 'transparent'; ctx.shadowBlur = 22;
         drawCircleImage(ctx, team ? logoImgs[i] : null, x + cardW / 2, y + cardH * 0.47, radius, team ? team.name : '?');
