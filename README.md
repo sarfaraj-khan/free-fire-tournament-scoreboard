@@ -14,6 +14,7 @@ Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esp
 - **6 ready-made templates** — Classic Orange, Neon Blue, Royal Purple, Emerald Green, Inferno Red and Gold Black Premium; switch from the admin panel or with `?template=` in the OBS URL
 - **Auto-refresh every 3 seconds** — no flicker, the board only redraws when scores actually change
 - **Admin panel** (`scoreboard.admin.php`) — password-protected control panel
+- **No-database manual panel** (`scoreboard.admin_no_db.php`) — fully manual, zero database: type team names, pick logos from the `rn4/` folder, and the same teams auto-suggest in the next matches
 - **12 team slots** per match (standard Free Fire lobby), with maps: Bermuda, Kalahari, Purgatory
 - **Per-player kills** — enter P1–P4 kills, team kills are added automatically
 - **Position points** — Rank 1–12 points (12, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0) applied automatically
@@ -52,7 +53,7 @@ Template names for the URL: `classic` · `neon-blue` · `royal-purple` · `emera
 
 ## 🚀 Setup
 
-1. Download this repo (**Code → Download ZIP** on GitHub), unzip it, and upload `scoreboard.php`, `scoreboard.admin.php` and `data.json` to your PHP hosting file manager (same folder, e.g. `htdocs/` or `public_html/`). Make sure `data.json` is writable by the web server (permission `644` usually works; if saving fails, try `666`).
+1. Download this repo (**Code → Download ZIP** on GitHub), unzip it, and upload `scoreboard.php`, `scoreboard.admin.php` (or `scoreboard.admin_no_db.php` for the fully manual no-database panel) and `data.json` to your PHP hosting file manager (same folder, e.g. `htdocs/` or `public_html/`). Make sure `data.json` is writable by the web server (permission `644` usually works; if saving fails, try `666`).
 2. *(Optional, for the team dropdown + logos)* Create the database table using [`schema.sql`](schema.sql), then add your registered teams. Skip this step if you just want to type team names manually in the admin panel:
 
    ```sql
@@ -73,7 +74,8 @@ Template names for the URL: `classic` · `neon-blue` · `royal-purple` · `emera
 | File | What it does |
 | --- | --- |
 | `scoreboard.php` | Public live scoreboard / OBS overlay (reads `data.json`) |
-| `scoreboard.admin.php` | Admin panel — login, add match data, edit/delete teams, reset |
+| `scoreboard.admin.php` | Admin panel — login, add match data, edit/delete teams, reset (optional database dropdown) |
+| `scoreboard.admin_no_db.php` | **Fully manual admin panel — no database at all.** Type team names, pick logos from `rn4/` folder, teams auto-suggest in next matches |
 | `data.json` | Current tournament scores (sample data included, reset from admin) |
 | `schema.sql` | Example `team_regs` table for registered teams |
 
