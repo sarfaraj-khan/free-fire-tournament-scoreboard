@@ -127,7 +127,13 @@ $template = (isset($_GET['template']) && in_array($_GET['template'], $templates,
         .team-name { font-size: .85rem; } .socials { gap: 22px; } .socials span { font-size: .95rem; }
         .export-bar { right: 10px; bottom: 10px; } .export-bar button { padding: 11px 14px; font-size: .85rem; }
     }
-    @media (max-width: 520px) { .teams-grid { grid-template-columns: repeat(2, 1fr); } .logo-ff { display: none; } }
+    @media (max-width: 520px) {
+        .teams-grid { grid-template-columns: repeat(2, 1fr); }
+        .logo-ff { display: block; height: 56px; right: 8px; top: 10px; transform: none; }
+        .logo-main { height: 72px; } .title { font-size: 1.9rem; letter-spacing: 2px; }
+        .vertical-divider { height: 62px; } .center-group { gap: 10px; }
+        .header-container { padding: 10px 64px 10px 10px; justify-content: flex-start; }
+    }
 </style>
 </head>
 <body>
