@@ -14,6 +14,7 @@ Built by **Sarfaraj Khan** ([Balasore Esports](https://youtube.com/@balasore_esp
 - **6 ready-made templates** — Classic Orange, Neon Blue, Royal Purple, Emerald Green, Inferno Red and Gold Black Premium; switch from the admin panel or with `?template=` in the OBS URL
 - **Auto-refresh every 3 seconds** — no flicker, the board only redraws when scores actually change
 - **Admin panel** (`scoreboard.admin.php`) — password-protected control panel
+- **Registered teams / Secure Slot page** (`team.php`) — shows PAID teams with slot status (filled/left) and one-click **Instagram export**: Post 1080×1350 and Story 1080×1920 PNG download
 - **No-database manual panel** (`scoreboard.admin_no_db.php`) — fully manual, zero database: type team names, pick logos from the `rn4/` folder, and the same teams auto-suggest in the next matches
 - **12 team slots** per match (standard Free Fire lobby), with maps: Bermuda, Kalahari, Purgatory
 - **Per-player kills** — enter P1–P4 kills, team kills are added automatically
@@ -75,6 +76,7 @@ Template names for the URL: `classic` · `neon-blue` · `royal-purple` · `emera
 | --- | --- |
 | `scoreboard.php` | Public live scoreboard / OBS overlay (reads `data.json`) |
 | `scoreboard.admin.php` | Admin panel — login, add match data, edit/delete teams, reset (optional database dropdown) |
+| `team.php` | Registered teams / Secure Slot status page with Instagram Post & Story PNG export (`?obs=1` hides export buttons) |
 | `scoreboard.admin_no_db.php` | **Fully manual admin panel — no database at all.** Type team names, pick logos from `rn4/` folder, teams auto-suggest in next matches |
 | `data.json` | Current tournament scores (sample data included, reset from admin) |
 | `schema.sql` | Example `team_regs` table for registered teams |
