@@ -135,7 +135,7 @@ $hide_export = isset($_GET['obs']);
         <?php for ($i = 0; $i < $total_slots; $i++): ?>
             <?php if (isset($teams[$i])): $team = $teams[$i]; ?>
                 <div class="team-card">
-                    <span class="slot-no">SLOT <?= $i + 1 ?></span><span class="paid-badge">PAID ✓</span>
+                    <span class="slot-no">SLOT <?= $i + 1 ?></span>
                     <img src="<?= h($team['logo'] !== '' ? $team['logo'] : 'https://ui-avatars.com/api/?name=' . urlencode($team['name']) . '&background=0a1423&color=00d2ff&bold=true') ?>" alt="Team Logo" class="team-logo"
                          onerror="this.onerror=null;this.src='https://ui-avatars.com/api/?name=<?= urlencode($team['name']) ?>&background=0a1423&color=00d2ff&bold=true'">
                     <div class="team-name"><?= h($team['name']) ?></div>
@@ -215,62 +215,116 @@ function drawCircleImage(ctx, img, cx, cy, radius, fallbackText) {
 async function exportInstagram(format) {
     const isStory = format === 'story';
     const W = 1080, H = isStory ? 1920 : 1350;
+    try { await Promise.all([document.fonts.load('900 90px Montserrat'), document.fonts.load('800 40px Montserrat'), document.fonts.load('700 34px Montserrat')]); } catch (e) {}
     const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
-    // Background
-    const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#071426'); bg.addColorStop(0.55, '#040914'); bg.addColorStop(1, '#120a04');
+    const FONT = 'Montserrat, "Arial Black", Arial, sans-serif';
+    // ---- Background: dark arena + diagonal energy slashes ----
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#0a1120'); bg.addColorStop(0.5, '#05070d'); bg.addColorStop(1, '#160b02');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = 'rgba(255,140,0,0.10)';
-    for (let i = -2; i < 12; i++) { ctx.save(); ctx.translate(i * 120, 0); ctx.rotate(0.5); ctx.fillRect(0, -200, 42, 420); ctx.restore(); }
-    // Header logos + title
+    // cyan glow left, orange glow right
+    let glow = ctx.createRadialGradient(80, 240, 40, 80, 240, 620);
+    glow.addColorStop(0, 'rgba(0,210,255,0.28)'); glow.addColorStop(1, 'rgba(0,210,255,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    glow = ctx.createRadialGradient(W - 60, H - 260, 40, W - 60, H - 260, 680);
+    glow.addColorStop(0, 'rgba(255,110,0,0.30)'); glow.addColorStop(1, 'rgba(255,110,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    // diagonal slashes top-right + bottom-left
+    ctx.save(); ctx.translate(W, 0); ctx.rotate(0.62);
+    ['rgba(255,140,0,0.85)', 'rgba(255,60,0,0.55)', 'rgba(0,210,255,0.5)'].forEach((c, i) => {
+        ctx.fillStyle = c; ctx.fillRect(-60 - i * 74, -320, 34, 620);
+    }); ctx.restore();
+    ctx.save(); ctx.translate(0, H); ctx.rotate(0.62);
+    ['rgba(0,210,255,0.55)', 'rgba(255,140,0,0.6)'].forEach((c, i) => {
+        ctx.fillStyle = c; ctx.fillRect(-40 + i * 70, -260, 30, 560);
+    }); ctx.restore();
+    // halftone dots
+    ctx.fillStyle = 'rgba(255,255,255,0.10)';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 14; c++) { ctx.beginPath(); ctx.arc(40 + c * 26, H - 330 + r * 26, 3.2, 0, Math.PI * 2); ctx.fill(); }
+    // ---- Header ----
     const [mainLogo, ffLogo] = await Promise.all([loadImage(MAIN_LOGO), loadImage(FF_LOGO)]);
-    const headerY = isStory ? 70 : 46;
-    if (mainLogo) ctx.drawImage(mainLogo, 44, headerY, 170, 170);
-    if (ffLogo) ctx.drawImage(ffLogo, W - 214, headerY, 170, 170);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#ffd700'; ctx.font = '800 34px Montserrat, Arial';
-    ctx.fillText('BALASORE ESPORTS', W / 2, headerY + 42);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 84px Montserrat, Arial';
-    ctx.fillText('SECURE SLOT', W / 2, headerY + 138);
+    const headerY = isStory ? 84 : 52;
+    if (mainLogo) ctx.drawImage(mainLogo, 30, headerY + 18, 150, 150);
+    if (ffLogo) ctx.drawImage(ffLogo, W - 180, headerY + 42, 150, 150);
+    ctx.textAlign = 'center';
+    ctx.save(); ctx.translate(W / 2, 0); ctx.transform(1, 0, -0.08, 1, 0, 0);
+    ctx.fillStyle = '#ffb300'; ctx.font = '800 36px ' + FONT;
+    ctx.fillText('⚡ B A L A S O R E   E S P O R T S ⚡', 0, headerY + 44);
+    const titleGrad = ctx.createLinearGradient(0, headerY + 58, 0, headerY + 160);
+    titleGrad.addColorStop(0, '#ffffff'); titleGrad.addColorStop(0.55, '#aee9ff'); titleGrad.addColorStop(1, '#00b4db');
+    ctx.font = '900 88px ' + FONT;
+    ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,60,90,0.9)';
+    ctx.shadowColor = 'rgba(0,210,255,0.75)'; ctx.shadowBlur = 34;
+    ctx.strokeText('SECURE SLOT', 0, headerY + 156);
+    ctx.fillStyle = titleGrad; ctx.fillText('SECURE SLOT', 0, headerY + 156);
+    ctx.shadowBlur = 0;
+    ctx.restore();
+    // status pill
     const filled = Math.min(TEAMS.length, TOTAL_SLOTS);
-    ctx.fillStyle = '#80e5ff'; ctx.font = '800 40px Montserrat, Arial';
-    ctx.fillText(filled + '/' + TOTAL_SLOTS + ' SLOTS FILLED  •  ' + (TOTAL_SLOTS - filled) + ' LEFT', W / 2, headerY + 196);
-    // Team grid 3 x 4
-    const gridTop = headerY + 232, footerH = isStory ? 190 : 150;
-    const gridH = H - gridTop - footerH, cols = 3, rows = 4, gap = 22, margin = 54;
+    const pillText = '🔥 ' + filled + '/' + TOTAL_SLOTS + ' SLOTS FILLED   •   ' + (TOTAL_SLOTS - filled) + ' SLOTS LEFT 🔥';
+    ctx.font = '900 38px ' + FONT;
+    const pillW = ctx.measureText(pillText).width + 64, pillX = (W - pillW) / 2, pillY = headerY + 182;
+    roundRect(ctx, pillX, pillY, pillW, 62, 31);
+    const pillGrad = ctx.createLinearGradient(pillX, 0, pillX + pillW, 0);
+    pillGrad.addColorStop(0, '#ff8c00'); pillGrad.addColorStop(1, '#ff3d00');
+    ctx.fillStyle = pillGrad; ctx.shadowColor = 'rgba(255,110,0,0.65)'; ctx.shadowBlur = 26; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.fillText(pillText, W / 2, pillY + 44);
+    // ---- Team grid 3 x 4, angular cards ----
+    const gridTop = pillY + 92, footerH = isStory ? 200 : 158;
+    const gridH = H - gridTop - footerH, cols = 3, rows = 4, gap = 20, margin = 48;
     const cardW = (W - margin * 2 - gap * (cols - 1)) / cols;
     const cardH = (gridH - gap * (rows - 1)) / rows;
     const logoImgs = await Promise.all(TEAMS.map(t => loadImage(t.logo)));
+    const cut = 26;
     for (let i = 0; i < TOTAL_SLOTS; i++) {
         const col = i % cols, row = Math.floor(i / cols);
         const x = margin + col * (cardW + gap), y = gridTop + row * (cardH + gap);
         const team = TEAMS[i];
-        roundRect(ctx, x, y, cardW, cardH, 20);
-        ctx.fillStyle = team ? 'rgba(10,24,42,0.92)' : 'rgba(10,20,35,0.45)'; ctx.fill();
-        ctx.strokeStyle = team ? 'rgba(0,210,255,0.55)' : 'rgba(120,160,185,0.35)'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.textAlign = 'left'; ctx.fillStyle = '#00d2ff'; ctx.font = '800 24px Montserrat, Arial';
-        ctx.fillText('SLOT ' + (i + 1), x + 16, y + 36);
-        if (team) {
-            ctx.textAlign = 'right'; ctx.fillStyle = '#00c853'; ctx.font = '900 24px Montserrat, Arial';
-            ctx.fillText('PAID ✓', x + cardW - 16, y + 36);
-        }
-        const radius = Math.min(cardW, cardH) * 0.27;
-        drawCircleImage(ctx, team ? logoImgs[i] : null, x + cardW / 2, y + cardH * 0.46, radius, team ? team.name : '?');
-        ctx.textAlign = 'center'; ctx.fillStyle = team ? '#ffffff' : '#9db8c8';
+        const cardPath = () => { ctx.beginPath(); ctx.moveTo(x + cut, y); ctx.lineTo(x + cardW, y); ctx.lineTo(x + cardW, y + cardH - cut); ctx.lineTo(x + cardW - cut, y + cardH); ctx.lineTo(x, y + cardH); ctx.lineTo(x, y + cut); ctx.closePath(); };
+        cardPath();
+        const cg = ctx.createLinearGradient(x, y, x + cardW, y + cardH);
+        if (team) { cg.addColorStop(0, 'rgba(16,34,58,0.96)'); cg.addColorStop(1, 'rgba(6,12,24,0.98)'); }
+        else { cg.addColorStop(0, 'rgba(14,22,36,0.55)'); cg.addColorStop(1, 'rgba(8,12,20,0.6)'); }
+        ctx.fillStyle = cg; ctx.fill();
+        ctx.strokeStyle = team ? 'rgba(0,210,255,0.65)' : 'rgba(120,160,185,0.35)'; ctx.lineWidth = 2.5; ctx.stroke();
+        // top accent bar
+        ctx.save(); cardPath(); ctx.clip();
+        const bar = ctx.createLinearGradient(x, 0, x + cardW, 0);
+        bar.addColorStop(0, '#00d2ff'); bar.addColorStop(1, '#ff8c00');
+        ctx.fillStyle = team ? bar : 'rgba(120,160,185,0.4)'; ctx.fillRect(x, y, cardW, 7);
+        ctx.restore();
+        // slot + paid chips
+        ctx.textAlign = 'left'; ctx.fillStyle = '#00d2ff'; ctx.font = '900 25px ' + FONT;
+        ctx.fillText('SLOT ' + String(i + 1).padStart(2, '0'), x + 18, y + 42);
+        const radius = Math.min(cardW, cardH) * 0.26;
+        ctx.save(); ctx.shadowColor = team ? 'rgba(0,210,255,0.8)' : 'transparent'; ctx.shadowBlur = 22;
+        drawCircleImage(ctx, team ? logoImgs[i] : null, x + cardW / 2, y + cardH * 0.47, radius, team ? team.name : '?');
+        ctx.restore();
+        ctx.textAlign = 'center';
         let name = (team ? team.name : 'SLOT AVAILABLE').toUpperCase();
-        let size = 34; ctx.font = '800 ' + size + 'px Montserrat, Arial';
-        while (ctx.measureText(name).width > cardW - 24 && size > 20) { size -= 2; ctx.font = '800 ' + size + 'px Montserrat, Arial'; }
-        if (ctx.measureText(name).width > cardW - 24) { while (name.length > 4 && ctx.measureText(name + '…').width > cardW - 24) name = name.slice(0, -1); name += '…'; }
-        ctx.fillText(name, x + cardW / 2, y + cardH - 26);
+        let size = 35; ctx.font = '900 ' + size + 'px ' + FONT;
+        while (ctx.measureText(name).width > cardW - 22 && size > 20) { size -= 2; ctx.font = '900 ' + size + 'px ' + FONT; }
+        if (ctx.measureText(name).width > cardW - 22) { while (name.length > 4 && ctx.measureText(name + '…').width > cardW - 22) name = name.slice(0, -1); name += '…'; }
+        ctx.save(); ctx.translate(x + cardW / 2, y + cardH - 24); ctx.transform(1, 0, -0.06, 1, 0, 0);
+        ctx.fillStyle = team ? '#ffffff' : '#8fb2c9';
+        ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 8;
+        ctx.fillText(name, 0, 0);
+        ctx.restore();
     }
-    // Footer
-    ctx.textAlign = 'center'; ctx.fillStyle = '#ff8c00'; ctx.fillRect(0, H - footerH + 18, W, 4);
-    ctx.fillStyle = '#e0f7fa'; ctx.font = '700 34px Montserrat, Arial';
-    ctx.fillText('@balasore_esports   •   @ff.tournament.bls', W / 2, H - footerH + 72);
-    ctx.fillStyle = '#ffd700'; ctx.font = '800 30px Montserrat, Arial';
-    ctx.fillText('REGISTER NOW — SLOT BOOK KARO!', W / 2, H - footerH + 122);
-    // Download (tainted canvas ho to bhi user ko batao)
+    // ---- Footer ----
+    const footY = H - footerH + 26;
+    const footGrad = ctx.createLinearGradient(0, 0, W, 0);
+    footGrad.addColorStop(0, '#ff3d00'); footGrad.addColorStop(0.5, '#ff8c00'); footGrad.addColorStop(1, '#ffb300');
+    ctx.fillStyle = footGrad; ctx.fillRect(0, footY, W, 5);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '800 36px ' + FONT;
+    ctx.fillText('📸 @balasore_esports    •    @ff.tournament.bls', W / 2, footY + 58);
+    ctx.save(); ctx.translate(W / 2, footY + 112); ctx.transform(1, 0, -0.08, 1, 0, 0);
+    ctx.fillStyle = '#ffd700'; ctx.font = '900 40px ' + FONT;
+    ctx.shadowColor = 'rgba(255,160,0,0.8)'; ctx.shadowBlur = 20;
+    ctx.fillText('⚔️ REGISTER NOW — APNA SLOT BOOK KARO! ⚔️', 0, 0);
+    ctx.restore();
     try {
         const a = document.createElement('a');
         a.download = 'secure-slot-' + format + '.png';
